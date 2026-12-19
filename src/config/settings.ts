@@ -3,21 +3,15 @@
  * @description 应用状态配置契约。定义功能增强模块的启停控制及底层微服务的域名寻址。
  */
 export interface IUserSettings {
-    enableProductionBigScreen: boolean;
-    enableProjectState: boolean;
     enableBarcodePrintEnhance: boolean;
     enableProjectMaterialInventory: boolean;
     crawlerDomain: string;
-    deepeningPersonnel?: string;
 }
 
 const DEFAULT_SETTINGS: IUserSettings = {
-    enableProductionBigScreen: true,
-    enableProjectState: true,
     enableBarcodePrintEnhance: true,
     enableProjectMaterialInventory: true,
-    crawlerDomain: 'http://127.0.0.1:8000',
-    deepeningPersonnel: ''
+    crawlerDomain: 'http://127.0.0.1:8000'
 };
 
 const STORAGE_KEY = 'HHJG_BIM_USER_SETTINGS';
@@ -37,7 +31,14 @@ class SettingsManager {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored) {
             try {
-                return { ...DEFAULT_SETTINGS, ...JSON.parse(stored) };
+                const parsed = JSON.parse(stored);
+                const merged = { ...DEFAULT_SETTINGS, ...parsed };
+                // 仅保留当前仍存在的配置键，自动丢弃已下线模块遗留的旧键
+                return {
+                    enableBarcodePrintEnhance: merged.enableBarcodePrintEnhance,
+                    enableProjectMaterialInventory: merged.enableProjectMaterialInventory,
+                    crawlerDomain: merged.crawlerDomain
+                };
             } catch (e) {
                 console.warn('[System] 配置解析异常，已执行默认配置降级');
                 return DEFAULT_SETTINGS;

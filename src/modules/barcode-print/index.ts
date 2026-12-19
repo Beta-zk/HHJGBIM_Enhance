@@ -3,21 +3,25 @@ import { BarcodePrintHost } from '../../host/barcodePrint';
 import { showToast } from '../../utils/helpers';
 import type { IDraggablePanel } from '../../core/DomMaster';
 import type { IEnhanceModule, ModuleContext } from '../../kernel/module.types';
+import { processingProgressStore } from './store';
+import ProcessingProgressModal from './view/ProcessingProgressModal.vue';
 
 /**
  * @class BarcodePrintEnhance
  * @description 条码打印增强模块。监听条码读取配置接口，在打印页的 filter-left 筛选区内注入
  * 排产单号查询控件（隐藏宿主原有名称输入区但保留 DOM，原查询逻辑仍依赖其值），检索构件条码后
  * 自动回填文本域、级联选中所属项目并触发查询，随后弹出可拖拽的构件清单悬浮框供核对。
+ * 另在筛选区注入「查看加工进度」按钮，点击后弹窗分页展示加工进度主表数据。
  * 页面控件构建与交互经 ModuleContext.dom 委托 DomMaster，本类仅保留查询流程编排与级联时序。
  * 打印页表格滚动临时修复样式已迁出至独立插件 temp-fixes（宿主修复后可整体下线）。
  */
 class BarcodePrintEnhance implements IEnhanceModule {
     public readonly id = 'barcode-print';
     public readonly title = '条码打印联动增强';
-    public readonly description = '在条码打印页通过排产单号快捷查询构件条码，并自动级联选中所属项目执行查询，展示可核对构件清单。';
+    public readonly description = '在条码打印页通过排产单号快捷查询构件条码，并自动级联选中所属项目执行查询，展示可核对构件清单与加工进度。';
     public readonly defaultEnabled = true;
     public readonly settingsKey = 'enableBarcodePrintEnhance';
+    public readonly component = ProcessingProgressModal;
 
     public readonly interceptors = [{
         id: 'INTERCEPTOR_BARCODE_PRINT',
@@ -43,6 +47,8 @@ class BarcodePrintEnhance implements IEnhanceModule {
     public destroy(): void {
         this.resultPanel?.destroy();
         this.resultPanel = null;
+
+        processingProgressStore.reset();
 
         this.hiddenFormItems.forEach(el => { el.style.display = ''; });
         this.hiddenFormItems = [];
@@ -116,10 +122,20 @@ class BarcodePrintEnhance implements IEnhanceModule {
                     className: BarcodePrintHost.WRAPPER_CLASS,
                     styles: {
                         display: 'flex',
-                        alignItems: 'center',
+                        flexDirection: 'column',
                         gap: '8px',
                         padding: '4px 0',
+                        boxSizing: 'border-box',
                         flexShrink: '0'
+                    }
+                });
+
+                const controlRow = this.ctx.dom.createElement('div', {
+                    className: BarcodePrintHost.CONTROL_ROW_CLASS,
+                    styles: {
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
                     }
                 });
 
@@ -184,8 +200,31 @@ class BarcodePrintEnhance implements IEnhanceModule {
                     }
                 };
 
-                wrapper.appendChild(inputWrapper);
-                wrapper.appendChild(btn);
+                // 加工进度入口：位于输入行下方，点击打开分页弹窗查看加工进度主表
+                const progressBtn = this.ctx.dom.createElement('button', {
+                    text: '查看加工进度',
+                    className: `el-button el-button--primary el-button--mini ${BarcodePrintHost.PROGRESS_BUTTON_CLASS}`,
+                    attributes: {
+                        type: 'button'
+                    },
+                    styles: {
+                        width: '100%',
+                        height: '28px',
+                        lineHeight: '26px',
+                        padding: '0 15px',
+                        whiteSpace: 'nowrap',
+                        cursor: 'pointer'
+                    }
+                });
+                progressBtn.onclick = (e) => {
+                    e.preventDefault();
+                    processingProgressStore.open();
+                };
+
+                controlRow.appendChild(inputWrapper);
+                controlRow.appendChild(btn);
+                wrapper.appendChild(controlRow);
+                wrapper.appendChild(progressBtn);
                 filterLeft.appendChild(wrapper);
 
                 console.log('[UI] 增强模块逻辑探针装载完毕');

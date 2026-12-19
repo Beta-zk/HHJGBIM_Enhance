@@ -28,6 +28,10 @@ export const BarcodePrintHost = {
     PANEL_HEADER_CLASS: 'hhjg-barcode-panel-header',
     /** 悬浮面板列表区类名（可滚动） */
     PANEL_BODY_CLASS: 'hhjg-barcode-panel-body',
+    /** 控件行类名（输入框 + 查询按钮） */
+    CONTROL_ROW_CLASS: 'hhjg-barcode-control-row',
+    /** 加工进度按钮类名 */
+    PROGRESS_BUTTON_CLASS: 'hhjg-barcode-progress-btn',
 
     /**
      * @method getTextarea

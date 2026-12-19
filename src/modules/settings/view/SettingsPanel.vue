@@ -9,46 +9,13 @@
             <div class="p-6 flex flex-col gap-6">
                 <div class="flex justify-between items-center bg-slate-900 p-4 rounded-lg border border-solid border-slate-800">
                     <div class="flex-1 mr-5">
-                        <h4 class="m-0 mb-1.5 text-slate-200 text-[15px]">生产集成大屏增强</h4>
-                        <p class="m-0 text-slate-400 text-[13px] leading-relaxed">允许点击指标直接无缝跳转至对应的系统二级页面。</p>
-                    </div>
-                    <label class="relative inline-block w-11 h-6 shrink-0">
-                        <input type="checkbox" v-model="formState.enableProductionBigScreen" class="peer opacity-0 w-0 h-0 absolute appearance-none">
-                        <span class="absolute cursor-pointer inset-0 bg-slate-600 transition duration-300 rounded-full before:absolute before:content-[''] before:h-[18px] before:w-[18px] before:left-[3px] before:bottom-[3px] before:bg-white before:transition before:duration-300 before:rounded-full peer-checked:bg-sky-400 peer-checked:before:translate-x-[20px]"></span>
-                    </label>
-                </div>
-
-                <div class="flex justify-between items-center bg-slate-900 p-4 rounded-lg border border-solid border-slate-800">
-                    <div class="flex-1 mr-5">
-                        <h4 class="m-0 mb-1.5 text-slate-200 text-[15px]">项目状态生命周期增强</h4>
-                        <p class="m-0 text-slate-400 text-[13px] leading-relaxed">为项目表格动态注入生命周期状态指示器及全局筛选面板。</p>
-                    </div>
-                    <label class="relative inline-block w-11 h-6 shrink-0">
-                        <input type="checkbox" v-model="formState.enableProjectState" class="peer opacity-0 w-0 h-0 absolute appearance-none">
-                        <span class="absolute cursor-pointer inset-0 bg-slate-600 transition duration-300 rounded-full before:absolute before:content-[''] before:h-[18px] before:w-[18px] before:left-[3px] before:bottom-[3px] before:bg-white before:transition before:duration-300 before:rounded-full peer-checked:bg-sky-400 peer-checked:before:translate-x-[20px]"></span>
-                    </label>
-                </div>
-
-                <div class="flex justify-between items-center bg-slate-900 p-4 rounded-lg border border-solid border-slate-800">
-                    <div class="flex-1 mr-5">
                         <h4 class="m-0 mb-1.5 text-slate-200 text-[15px]">条码打印联动增强</h4>
-                        <p class="m-0 text-slate-400 text-[13px] leading-relaxed">在条码打印页通过排产单号快捷查询构件条码，并自动级联选中所属项目执行查询。</p>
+                        <p class="m-0 text-slate-400 text-[13px] leading-relaxed">在条码打印页通过排产单号快捷查询构件条码，自动级联选中所属项目执行查询，并支持查看加工进度。</p>
                     </div>
                     <label class="relative inline-block w-11 h-6 shrink-0">
                         <input type="checkbox" v-model="formState.enableBarcodePrintEnhance" class="peer opacity-0 w-0 h-0 absolute appearance-none">
                         <span class="absolute cursor-pointer inset-0 bg-slate-600 transition duration-300 rounded-full before:absolute before:content-[''] before:h-[18px] before:w-[18px] before:left-[3px] before:bottom-[3px] before:bg-white before:transition before:duration-300 before:rounded-full peer-checked:bg-sky-400 peer-checked:before:translate-x-[20px]"></span>
                     </label>
-                </div>
-
-                <div class="flex flex-col items-start gap-3 bg-slate-900 p-4 rounded-lg border border-solid border-slate-800">
-                    <div class="w-full">
-                        <h4 class="m-0 mb-1.5 text-slate-200 text-[15px]">深化人员名单配置</h4>
-                        <p class="m-0 text-slate-400 text-[13px] leading-relaxed">用于动态抓取月度深化绩效数据。请输入人员姓名，多人请使用英文逗号(,)隔开。</p>
-                    </div>
-                    <div class="w-full">
-                        <input type="text" v-model="formState.deepeningPersonnel" class="w-full box-border bg-slate-800 border border-solid border-slate-600 rounded-md text-slate-50 py-2 px-3 appearance-none outline-none transition-colors duration-200 focus:border-sky-400"
-                            placeholder="例如: 张三,李四,王五" />
-                    </div>
                 </div>
 
                 <div class="flex justify-between items-center bg-slate-900 p-4 rounded-lg border border-solid border-slate-800">
@@ -108,12 +75,9 @@ import { showToast } from '../../../utils/helpers';
 import { settingsStore } from '../store';
 
 const formState = reactive<IUserSettings>({
-    enableProductionBigScreen: true,
-    enableProjectState: true,
     enableBarcodePrintEnhance: true,
     enableProjectMaterialInventory: true,
-    crawlerDomain: '',
-    deepeningPersonnel: ''
+    crawlerDomain: ''
 });
 
 const pingStatus = ref<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -128,13 +92,9 @@ const isOverflowing = ref(false);
 
 onMounted(() => {
     const currentConfig = settings.get();
-    formState.enableProductionBigScreen = currentConfig.enableProductionBigScreen;
-    // 回退旧版数据至新定义的配置键，缺省为 true 保证平滑过渡
-    formState.enableProjectState = currentConfig.enableProjectState ?? true;
     formState.enableBarcodePrintEnhance = currentConfig.enableBarcodePrintEnhance ?? true;
     formState.enableProjectMaterialInventory = currentConfig.enableProjectMaterialInventory ?? true;
     formState.crawlerDomain = currentConfig.crawlerDomain;
-    formState.deepeningPersonnel = currentConfig.deepeningPersonnel || '';
 
     setTimeout(() => { checkPing(); }, 100);
 });
@@ -247,12 +207,9 @@ const handleClose = () => {
 
 const handleSave = () => {
     settings.update({
-        enableProductionBigScreen: formState.enableProductionBigScreen,
-        enableProjectState: formState.enableProjectState,
         enableBarcodePrintEnhance: formState.enableBarcodePrintEnhance,
         enableProjectMaterialInventory: formState.enableProjectMaterialInventory,
-        crawlerDomain: formState.crawlerDomain,
-        deepeningPersonnel: formState.deepeningPersonnel
+        crawlerDomain: formState.crawlerDomain
     });
     showToast('配置已持久化保存，请手动刷新页面以重新加载增强引擎。', true);
     settingsStore.close();

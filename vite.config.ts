@@ -40,7 +40,6 @@ export default defineConfig({
         metaFileName: true,
         externalGlobals: {
           vue: cdn.jsdelivr("Vue", "dist/vue.global.prod.js"),
-          echarts: cdn.jsdelivr("echarts", "dist/echarts.min.js"),
         },
       },
     }),

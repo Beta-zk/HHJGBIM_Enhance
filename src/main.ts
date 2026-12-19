@@ -3,12 +3,9 @@ import { NetworkHook } from './core/NetworkHook';
 import { domMaster } from './core/DomMaster';
 import { authService } from './services/AuthService';
 import { enhanceManager } from './kernel/EnhanceManager';
-import { projectStateEnhance } from './modules/project-state';
-import { bigScreenEnhance } from './modules/production-big-screen';
 import { barcodePrintEnhance } from './modules/barcode-print';
 import { materialInventoryEnhance } from './modules/material-inventory';
 import { tempFixesEnhance } from './modules/temp-fixes';
-import { performanceReportEnhance } from './modules/performance-report';
 import { settingsEnhance } from './modules/settings';
 import { createApp } from 'vue';
 import App from './kernel/ui/App.vue';
@@ -35,12 +32,9 @@ import App from './kernel/ui/App.vue';
 
     enhanceManager
         .registerAll([
-            projectStateEnhance,
-            bigScreenEnhance,
             barcodePrintEnhance,
             materialInventoryEnhance,
             // tempFixesEnhance,
-            performanceReportEnhance,
             settingsEnhance
         ])
         .start();
