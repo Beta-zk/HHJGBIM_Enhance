@@ -20,6 +20,17 @@
 
                 <div class="flex justify-between items-center bg-slate-900 p-4 rounded-lg border border-solid border-slate-800">
                     <div class="flex-1 mr-5">
+                        <h4 class="m-0 mb-1.5 text-slate-200 text-[15px]">报工工序快捷选择</h4>
+                        <p class="m-0 text-slate-400 text-[13px] leading-relaxed">在「构件报工新」「零件报工新」页面按已启用工序一键勾选对应班组，按钮实时显示当前班组组合匹配的工序；工序数据本地缓存 1 天。</p>
+                    </div>
+                    <label class="relative inline-block w-11 h-6 shrink-0">
+                        <input type="checkbox" v-model="formState.enableProcessQuickSelect" class="peer opacity-0 w-0 h-0 absolute appearance-none">
+                        <span class="absolute cursor-pointer inset-0 bg-slate-600 transition duration-300 rounded-full before:absolute before:content-[''] before:h-[18px] before:w-[18px] before:left-[3px] before:bottom-[3px] before:bg-white before:transition before:duration-300 before:rounded-full peer-checked:bg-sky-400 peer-checked:before:translate-x-[20px]"></span>
+                    </label>
+                </div>
+
+                <div class="flex justify-between items-center bg-slate-900 p-4 rounded-lg border border-solid border-slate-800">
+                    <div class="flex-1 mr-5">
                         <h4 class="m-0 mb-1.5 text-slate-200 text-[15px]">本地辅助爬虫服务地址</h4>
                         <p class="m-0 text-slate-400 text-[13px] leading-relaxed">配置后才可使用爬虫服务。</p>
                     </div>
@@ -76,6 +87,7 @@ import { settingsStore } from '../store';
 
 const formState = reactive<IUserSettings>({
     enableBarcodePrintEnhance: true,
+    enableProcessQuickSelect: true,
     enableProjectMaterialInventory: true,
     crawlerDomain: ''
 });
@@ -93,6 +105,7 @@ const isOverflowing = ref(false);
 onMounted(() => {
     const currentConfig = settings.get();
     formState.enableBarcodePrintEnhance = currentConfig.enableBarcodePrintEnhance ?? true;
+    formState.enableProcessQuickSelect = currentConfig.enableProcessQuickSelect ?? true;
     formState.enableProjectMaterialInventory = currentConfig.enableProjectMaterialInventory ?? true;
     formState.crawlerDomain = currentConfig.crawlerDomain;
 
@@ -208,6 +221,7 @@ const handleClose = () => {
 const handleSave = () => {
     settings.update({
         enableBarcodePrintEnhance: formState.enableBarcodePrintEnhance,
+        enableProcessQuickSelect: formState.enableProcessQuickSelect,
         enableProjectMaterialInventory: formState.enableProjectMaterialInventory,
         crawlerDomain: formState.crawlerDomain
     });

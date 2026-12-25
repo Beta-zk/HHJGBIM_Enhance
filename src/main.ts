@@ -5,6 +5,7 @@ import { authService } from './services/AuthService';
 import { enhanceManager } from './kernel/EnhanceManager';
 import { barcodePrintEnhance } from './modules/barcode-print';
 import { materialInventoryEnhance } from './modules/material-inventory';
+import { processSelectEnhance } from './modules/process-select';
 import { tempFixesEnhance } from './modules/temp-fixes';
 import { settingsEnhance } from './modules/settings';
 import { createApp } from 'vue';
@@ -34,6 +35,7 @@ import App from './kernel/ui/App.vue';
         .registerAll([
             barcodePrintEnhance,
             materialInventoryEnhance,
+            processSelectEnhance,
             // tempFixesEnhance,
             settingsEnhance
         ])

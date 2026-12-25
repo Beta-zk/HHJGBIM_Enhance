@@ -10,7 +10,8 @@ export const API_URLS = {
     GET_COMP_SCHDULING_PAGE_LIST: 'https://integ-plat-produce-api.bimtk.com/PRO/ProductionSchduling/GetCompSchdulingPageList',
     GET_COMP_SCHDULING_INFO_DETAIL: 'https://integ-plat-produce-api.bimtk.com/PRO/ProductionSchduling/GetCompSchdulingInfoDetail',
     GET_RAW_WH_SUMMARY_LIST: 'https://integ-plat-produce-api.bimtk.com/PRO/MaterielInventory/GetRawWHSummaryList',
-    GET_PROCESSING_PROGRESS: 'https://integ-plat-produce-api.bimtk.com/PRO/ProductionReport/GetProcessingProgress'
+    GET_PROCESSING_PROGRESS: 'https://integ-plat-produce-api.bimtk.com/PRO/ProductionReport/GetProcessingProgress',
+    GET_PROCESS_LIST_BASE: 'https://integ-plat-produce-api.bimtk.com/PRO/TechnologyLib/GetProcessListBase'
 } as const;
 
 /**

@@ -4,12 +4,14 @@
  */
 export interface IUserSettings {
     enableBarcodePrintEnhance: boolean;
+    enableProcessQuickSelect: boolean;
     enableProjectMaterialInventory: boolean;
     crawlerDomain: string;
 }
 
 const DEFAULT_SETTINGS: IUserSettings = {
     enableBarcodePrintEnhance: true,
+    enableProcessQuickSelect: true,
     enableProjectMaterialInventory: true,
     crawlerDomain: 'http://127.0.0.1:8000'
 };
@@ -36,6 +38,7 @@ class SettingsManager {
                 // 仅保留当前仍存在的配置键，自动丢弃已下线模块遗留的旧键
                 return {
                     enableBarcodePrintEnhance: merged.enableBarcodePrintEnhance,
+                    enableProcessQuickSelect: merged.enableProcessQuickSelect,
                     enableProjectMaterialInventory: merged.enableProjectMaterialInventory,
                     crawlerDomain: merged.crawlerDomain
                 };
