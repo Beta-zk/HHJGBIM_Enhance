@@ -13,39 +13,6 @@ export interface IElementOptions {
 }
 
 /**
- * @interface IDraggablePanelOptions
- * @description 可拖拽悬浮面板配置项。
- */
-export interface IDraggablePanelOptions {
-    /** 容器 DOM id */
-    id?: string;
-    /** 容器 title 提示 */
-    title?: string;
-    /** 定位锚点，面板将挂载于该元素内部 */
-    mountTarget: HTMLElement;
-    /** 面板宽度，默认 280 */
-    width?: number;
-    /** 初始偏移，默认 12 */
-    top?: number;
-    left?: number;
-    /** 面板基础样式扩展 */
-    style?: Partial<CSSStyleDeclaration>;
-    /** mousedown 命中判定，返回 false 表示该区域不参与拖拽 */
-    isDraggableTarget?: (e: MouseEvent) => boolean;
-    /** 面板挂载完成回调，用于填充内容 */
-    onReady?: (container: HTMLDivElement) => void;
-}
-
-/**
- * @interface IDraggablePanel
- * @description 可拖拽面板句柄，destroy 用于卸载 DOM 与 document 级事件监听。
- */
-export interface IDraggablePanel {
-    container: HTMLDivElement;
-    destroy(): void;
-}
-
-/**
  * @interface PageSnapshot
  * @description 页面情报快照：路由、标题与清洗后的可见文本索引，随路由变化重建。
  */
@@ -60,7 +27,7 @@ export interface PageSnapshot {
 /**
  * @class DomMaster
  * @description 宿主页面 DOM 基础设施，两类职责：
- * 1. 通用 DOM 原语：样式注入、元素等待/构建、类名样式、查询定位、可拖拽面板、观察器、交互模拟与表格增强；
+ * 1. 通用 DOM 原语：样式注入、元素等待/构建、类名样式、查询定位、观察器、交互模拟与表格增强；
  * 2. 页面情报缓存：由 main 激活，监听 SPA 路由变化并重建页面快照（URL/标题/可见文本索引），
  *    提供按文本查找元素/归属的通用查询，供各增强模块按内容定位页面节点。
  */
@@ -509,89 +476,6 @@ export class DomMaster {
         } else if (indicator.style.backgroundColor !== color) {
             indicator.style.backgroundColor = color;
         }
-    }
-
-    // ==================== 可拖拽面板 ====================
-
-    /**
-     * @method createDraggablePanel
-     * @description 创建带边界约束的绝对定位悬浮面板，支持拖拽与事件清理。
-     * 面板挂载前会自动将锚点提升为 relative 定位上下文。
-     * @param {IDraggablePanelOptions} options 面板配置
-     * @returns {IDraggablePanel} 面板句柄
-     */
-    public createDraggablePanel(options: IDraggablePanelOptions): IDraggablePanel {
-        const { mountTarget } = options;
-
-        if (window.getComputedStyle(mountTarget).position === 'static') {
-            mountTarget.style.position = 'relative';
-        }
-
-        const container = this.createElement('div', {
-            id: options.id,
-            title: options.title,
-            styles: {
-                position: 'absolute',
-                top: `${options.top ?? 12}px`,
-                left: `${options.left ?? 12}px`,
-                zIndex: '999999',
-                width: `${options.width ?? 280}px`,
-                cursor: 'move',
-                userSelect: 'none',
-                ...options.style
-            }
-        });
-
-        mountTarget.appendChild(container);
-        options.onReady?.(container);
-
-        let isDragging = false;
-        let startX = 0;
-        let startY = 0;
-        let initLeft = options.left ?? 12;
-        let initTop = options.top ?? 12;
-
-        const onMouseDown = (e: MouseEvent) => {
-            if (options.isDraggableTarget && !options.isDraggableTarget(e)) return;
-            isDragging = true;
-            startX = e.clientX;
-            startY = e.clientY;
-            initLeft = parseInt(container.style.left || '12', 10);
-            initTop = parseInt(container.style.top || '12', 10);
-            e.preventDefault();
-        };
-
-        const onMouseMove = (e: MouseEvent) => {
-            if (!isDragging) return;
-            const dx = e.clientX - startX;
-            const dy = e.clientY - startY;
-
-            const wrapperRect = mountTarget.getBoundingClientRect();
-            const containerRect = container.getBoundingClientRect();
-
-            const maxLeft = wrapperRect.width - containerRect.width;
-            const maxTop = wrapperRect.height - containerRect.height;
-
-            container.style.left = `${Math.max(0, Math.min(initLeft + dx, maxLeft))}px`;
-            container.style.top = `${Math.max(0, Math.min(initTop + dy, maxTop))}px`;
-        };
-
-        const onMouseUp = () => {
-            isDragging = false;
-        };
-
-        container.addEventListener('mousedown', onMouseDown);
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-
-        const destroy = () => {
-            container.remove();
-            container.removeEventListener('mousedown', onMouseDown);
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('mouseup', onMouseUp);
-        };
-
-        return { container, destroy };
     }
 
     // ==================== DOM 观察 ====================

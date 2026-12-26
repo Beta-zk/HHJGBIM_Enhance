@@ -22,12 +22,6 @@ export const BarcodePrintHost = {
     SEARCH_BUTTON_TEXT: '查询',
     /** 本模块注入控件组类名（幂等判定） */
     WRAPPER_CLASS: 'hhjg-barcode-wrapper',
-    /** 构件清单悬浮面板根类名 */
-    PANEL_CLASS: 'hhjg-barcode-panel',
-    /** 悬浮面板头部类名（可拖拽区） */
-    PANEL_HEADER_CLASS: 'hhjg-barcode-panel-header',
-    /** 悬浮面板列表区类名（可滚动） */
-    PANEL_BODY_CLASS: 'hhjg-barcode-panel-body',
     /** 控件行类名（输入框 + 查询按钮） */
     CONTROL_ROW_CLASS: 'hhjg-barcode-control-row',
     /** 加工进度按钮类名 */

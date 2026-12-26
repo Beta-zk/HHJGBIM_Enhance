@@ -1,0 +1,136 @@
+/**
+ * @module UITheme
+ * @description 公共基础 UI 设计令牌。所有变量挂在 #hhjgbim-vue-root 下，避免污染宿主页面全局样式。
+ * 基准风格：浅色现代化后台（贴齐宿主 Element UI 蓝灰语义色），圆角、边框、阴影、动效统一令牌化。
+ * 调用方可在 #hhjgbim-vue-root 上覆盖变量实现主题定制。
+ */
+#hhjgbim-vue-root {
+    --hh-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+
+    /* 主色（对齐宿主 Element 蓝，保持页面融合） */
+    --hh-color-primary: #409eff;
+    --hh-color-primary-hover: #66b1ff;
+    --hh-color-primary-active: #337ecc;
+    --hh-color-primary-soft: #ecf5ff;
+    --hh-color-primary-border: #b3d8ff;
+    --hh-color-primary-rgb: 64, 158, 255;
+
+    /* 语义色 */
+    --hh-color-success: #16a34a;
+    --hh-color-success-soft: #ecfdf3;
+    --hh-color-success-border: #bbf7d0;
+    --hh-color-success-rgb: 22, 163, 74;
+
+    --hh-color-warning: #d97706;
+    --hh-color-warning-soft: #fffbeb;
+    --hh-color-warning-border: #fde68a;
+    --hh-color-warning-rgb: 217, 119, 6;
+
+    --hh-color-danger: #dc2626;
+    --hh-color-danger-soft: #fef2f2;
+    --hh-color-danger-border: #fecaca;
+    --hh-color-danger-rgb: 220, 38, 38;
+
+    --hh-color-info: #409eff;
+    --hh-color-info-soft: #ecf5ff;
+    --hh-color-info-border: #b3d8ff;
+    --hh-color-info-rgb: 64, 158, 255;
+
+    --hh-color-neutral: #64748b;
+    --hh-color-neutral-soft: #f1f5f9;
+    --hh-color-neutral-border: #e2e8f0;
+    --hh-color-neutral-rgb: 100, 116, 139;
+
+    /* 中性表面与文字 */
+    --hh-bg: #ffffff;
+    --hh-bg-subtle: #f8fafc;
+    --hh-bg-muted: #f1f5f9;
+    --hh-bg-hover: #f1f5f9;
+    --hh-bg-active: #e6f4ff;
+    --hh-bg-rgb: 255, 255, 255;
+    --hh-bg-subtle-rgb: 248, 250, 252;
+    --hh-bg-muted-rgb: 241, 245, 249;
+
+    --hh-border: #e2e8f0;
+    --hh-border-strong: #cbd5e1;
+    --hh-border-hover: #94a3b8;
+    --hh-border-rgb: 226, 232, 240;
+    --hh-border-strong-rgb: 203, 213, 225;
+
+    --hh-text: #1e293b;
+    --hh-text-secondary: #475569;
+    --hh-text-muted: #94a3b8;
+    --hh-text-on-primary: #ffffff;
+    --hh-text-rgb: 30, 41, 59;
+    --hh-text-secondary-rgb: 71, 85, 105;
+    --hh-text-muted-rgb: 148, 163, 184;
+
+    /* 遮罩与阴影 */
+    --hh-overlay: rgba(15, 23, 42, 0.45);
+    --hh-overlay-blur: 2px;
+    --hh-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --hh-shadow-md: 0 6px 16px rgba(15, 23, 42, 0.1), 0 2px 4px rgba(15, 23, 42, 0.05);
+    --hh-shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(15, 23, 42, 0.08);
+    --hh-shadow-focus: 0 0 0 3px rgba(64, 158, 255, 0.18);
+
+    /* 圆角 */
+    --hh-radius-xs: 4px;
+    --hh-radius-sm: 6px;
+    --hh-radius-md: 8px;
+    --hh-radius-lg: 12px;
+    --hh-radius-xl: 16px;
+
+    /* 动效 */
+    --hh-duration-fast: 120ms;
+    --hh-duration-normal: 180ms;
+    --hh-duration-slow: 280ms;
+    --hh-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+    font-family: var(--hh-font-family);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--hh-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+#hhjgbim-vue-root *,
+#hhjgbim-vue-root *::before,
+#hhjgbim-vue-root *::after {
+    box-sizing: border-box;
+}
+
+/* 公共细滚动条：组件内滚动区域统一使用 .hh-scroll */
+#hhjgbim-vue-root .hh-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--hh-border-strong) transparent;
+}
+
+#hhjgbim-vue-root .hh-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+#hhjgbim-vue-root .hh-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#hhjgbim-vue-root .hh-scroll::-webkit-scrollbar-thumb {
+    background: var(--hh-border-strong);
+    border-radius: 999px;
+}
+
+#hhjgbim-vue-root .hh-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--hh-border-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #hhjgbim-vue-root *,
+    #hhjgbim-vue-root *::before,
+    #hhjgbim-vue-root *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}

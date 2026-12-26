@@ -1,88 +1,142 @@
 <template>
-    <div v-if="settingsStore.isVisible" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-[2147483648] flex items-center justify-center">
-        <div class="w-[50vw] min-w-[550px] max-w-[800px] bg-slate-800 border border-solid border-slate-700 rounded-xl shadow-[0_20px_25px_-5px_rgba(0,0,0,0.5)] flex flex-col">
-            <div class="p-5 px-6 border-0 border-b border-solid border-slate-700 flex justify-between items-center">
-                <span class="text-slate-50 text-[18px] font-semibold">偏好设置中心</span>
-                <button class="bg-transparent border border-solid border-slate-600 rounded-md text-slate-400 py-1.5 px-3 cursor-pointer appearance-none outline-none transition-all duration-200 hover:bg-slate-700 hover:text-slate-50 hover:border-slate-50" @click="handleClose">放弃更改并关闭</button>
+  <BaseModal
+    :show="settingsStore.isVisible"
+    width="50vw"
+    min-width="min(550px, 94vw)"
+    max-width="min(800px, 94vw)"
+    :z-index="Z_INDEX.settings"
+    :padded="false"
+    :scrollable="true"
+    :close-on-mask="false"
+    @update:show="handleModalVisible"
+  >
+    <template #header>
+      <div class="settings-heading">
+        <h3 class="settings-title">偏好设置中心</h3>
+        <p class="settings-subtitle">管理增强模块与本地爬虫服务</p>
+      </div>
+    </template>
+
+    <template #header-extra>
+      <BaseButton variant="default" size="sm" @click="handleClose">放弃更改并关闭</BaseButton>
+    </template>
+
+    <div class="settings-body">
+      <div class="settings-list">
+        <BaseCard padding="md" class="setting-card">
+          <div class="setting-row">
+            <div class="setting-row__main">
+              <h4 class="setting-row__title">条码打印联动增强</h4>
+              <p class="setting-row__desc">在条码打印页通过排产单号快捷查询构件条码，自动级联选中所属项目执行查询，并支持查看加工进度。</p>
+            </div>
+            <BaseSwitch
+              v-model="formState.enableBarcodePrintEnhance"
+              aria-label="条码打印联动增强"
+            />
+          </div>
+        </BaseCard>
+
+        <BaseCard padding="md" class="setting-card">
+          <div class="setting-row">
+            <div class="setting-row__main">
+              <h4 class="setting-row__title">报工工序快捷选择</h4>
+              <p class="setting-row__desc">在「构件报工新」「零件报工新」页面按已启用工序一键勾选对应班组，按钮实时显示当前班组组合匹配的工序；工序数据本地缓存 1 天。</p>
+            </div>
+            <BaseSwitch
+              v-model="formState.enableProcessQuickSelect"
+              aria-label="报工工序快捷选择"
+            />
+          </div>
+        </BaseCard>
+
+        <BaseCard padding="md" class="setting-card">
+          <div class="setting-row">
+            <div class="setting-row__main">
+              <h4 class="setting-row__title">本地辅助爬虫服务地址</h4>
+              <p class="setting-row__desc">配置后才可使用爬虫服务。</p>
+            </div>
+            <div class="crawler-control">
+            <div v-if="isInitializing || progressValue > 0" class="crawler-progress">
+              <div class="crawler-progress__text" ref="marqueeWrapperRef">
+                <span
+                  class="marquee-text"
+                  ref="marqueeTextRef"
+                  :class="{ 'is-scrolling': isOverflowing }"
+                >{{ currentStep }}</span>
+              </div>
+              <BaseProgressRing :value="progressValue" :size="28" :stroke-width="2.5" />
             </div>
 
-            <div class="p-6 flex flex-col gap-6">
-                <div class="flex justify-between items-center bg-slate-900 p-4 rounded-lg border border-solid border-slate-800">
-                    <div class="flex-1 mr-5">
-                        <h4 class="m-0 mb-1.5 text-slate-200 text-[15px]">条码打印联动增强</h4>
-                        <p class="m-0 text-slate-400 text-[13px] leading-relaxed">在条码打印页通过排产单号快捷查询构件条码，自动级联选中所属项目执行查询，并支持查看加工进度。</p>
-                    </div>
-                    <label class="relative inline-block w-11 h-6 shrink-0">
-                        <input type="checkbox" v-model="formState.enableBarcodePrintEnhance" class="peer opacity-0 w-0 h-0 absolute appearance-none">
-                        <span class="absolute cursor-pointer inset-0 bg-slate-600 transition duration-300 rounded-full before:absolute before:content-[''] before:h-[18px] before:w-[18px] before:left-[3px] before:bottom-[3px] before:bg-white before:transition before:duration-300 before:rounded-full peer-checked:bg-sky-400 peer-checked:before:translate-x-[20px]"></span>
-                    </label>
-                </div>
+            <BaseTag
+              v-else
+              class="ping-tag"
+              :tone="pingTone"
+              dot
+              :title="pingTitle"
+            >{{ pingLabel }}</BaseTag>
 
-                <div class="flex justify-between items-center bg-slate-900 p-4 rounded-lg border border-solid border-slate-800">
-                    <div class="flex-1 mr-5">
-                        <h4 class="m-0 mb-1.5 text-slate-200 text-[15px]">报工工序快捷选择</h4>
-                        <p class="m-0 text-slate-400 text-[13px] leading-relaxed">在「构件报工新」「零件报工新」页面按已启用工序一键勾选对应班组，按钮实时显示当前班组组合匹配的工序；工序数据本地缓存 1 天。</p>
-                    </div>
-                    <label class="relative inline-block w-11 h-6 shrink-0">
-                        <input type="checkbox" v-model="formState.enableProcessQuickSelect" class="peer opacity-0 w-0 h-0 absolute appearance-none">
-                        <span class="absolute cursor-pointer inset-0 bg-slate-600 transition duration-300 rounded-full before:absolute before:content-[''] before:h-[18px] before:w-[18px] before:left-[3px] before:bottom-[3px] before:bg-white before:transition before:duration-300 before:rounded-full peer-checked:bg-sky-400 peer-checked:before:translate-x-[20px]"></span>
-                    </label>
-                </div>
+            <BaseInput
+              v-model="formState.crawlerDomain"
+              size="sm"
+              width="190px"
+              placeholder="默认: http://127.0.0.1:8000"
+              aria-label="本地辅助爬虫服务地址"
+              :disabled="isInitializing"
+              @blur="checkPing"
+            />
 
-                <div class="flex justify-between items-center bg-slate-900 p-4 rounded-lg border border-solid border-slate-800">
-                    <div class="flex-1 mr-5">
-                        <h4 class="m-0 mb-1.5 text-slate-200 text-[15px]">本地辅助爬虫服务地址</h4>
-                        <p class="m-0 text-slate-400 text-[13px] leading-relaxed">配置后才可使用爬虫服务。</p>
-                    </div>
-                    <div class="flex items-center gap-2.5">
-
-                        <div class="max-w-[200px] overflow-hidden whitespace-nowrap mr-2 flex items-center" v-if="isInitializing || progressValue > 0" ref="marqueeWrapperRef">
-                            <span class="text-sky-400 text-[13px] font-medium inline-block highlight-step" ref="marqueeTextRef" :class="{ 'is-scrolling': isOverflowing }">
-                                {{ currentStep }}
-                            </span>
-                        </div>
-
-                        <div class="relative w-7 h-7 flex items-center justify-center shrink-0" v-if="isInitializing || progressValue > 0" :title="currentStep">
-                            <svg class="transform -rotate-90" width="28" height="28">
-                                <circle stroke="#334155" stroke-width="2.5" fill="transparent" r="12" cx="14" cy="14" />
-                                <circle class="transition-all duration-400 ease-in-out" stroke="#38bdf8" stroke-width="2.5" fill="transparent" r="12" cx="14" cy="14"
-                                    :style="{ strokeDasharray: '75.4', strokeDashoffset: 75.4 - (progressValue / 100) * 75.4 }" />
-                            </svg>
-                            <span class="absolute text-[9px] text-slate-50 font-bold select-none">{{ progressValue }}%</span>
-                        </div>
-
-                        <span class="text-[18px] select-none w-6 text-center" v-else
-                            :title="pingStatus === 'success' ? '连通正常' : (pingStatus === 'error' ? '失联或跨域拒绝' : (pingStatus === 'loading' ? '检测中...' : '待检测'))">
-                            {{ pingStatus === 'success' ? '✅' : (pingStatus === 'error' ? '❌' : (pingStatus === 'loading' ? '⏳' : '⚪')) }}
-                        </span>
-
-                        <input type="text" v-model="formState.crawlerDomain" @blur="checkPing" class="w-[190px] bg-slate-800 border border-solid border-slate-600 rounded-md text-slate-50 py-2 px-3 appearance-none outline-none transition-colors duration-200 focus:border-sky-400 disabled:opacity-60 disabled:cursor-not-allowed"
-                            placeholder="默认: http://127.0.0.1:8000" :disabled="isInitializing" />
-
-                        <button class="w-9 h-9 flex items-center justify-center shrink-0 bg-slate-700 border border-solid border-slate-600 rounded-md text-slate-50 cursor-pointer appearance-none outline-none transition-colors hover:bg-slate-600 hover:border-sky-400 disabled:hover:bg-slate-700 disabled:hover:border-slate-600 disabled:opacity-40 disabled:cursor-not-allowed disabled:grayscale" @click="triggerInit"
-                            :disabled="isInitializing || pingStatus !== 'success'">
-                            <span>🔄</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bg-sky-400/10 border border-dashed border-sky-400 text-sky-300 p-3 rounded-md text-[13px]">
-                    提示：修改配置后，需点击“保存并应用”持久化。
-                </div>
+            <BaseButton
+              variant="default"
+              size="sm"
+              icon-only
+              title="重新初始化"
+              aria-label="重新初始化"
+              :disabled="isInitializing || pingStatus !== 'success'"
+              :loading="isInitializing"
+              @click="triggerInit"
+            >
+              <svg class="refresh-icon" viewBox="0 0 24 24" width="14" height="14" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <path d="M21 3v6h-6"></path>
+              </svg>
+            </BaseButton>
             </div>
+          </div>
+        </BaseCard>
 
-            <div class="py-4 px-6 border-0 border-t border-solid border-slate-700 flex justify-end">
-                <button class="bg-[#0284c7] text-[#f0f9ff] border-0 appearance-none outline-none py-2.5 px-5 rounded-md font-semibold cursor-pointer transition-colors duration-200 hover:bg-[#0369a1] disabled:hover:bg-[#0284c7] disabled:opacity-50 disabled:cursor-not-allowed" @click="handleSave" :disabled="isInitializing">保存并应用</button>
-            </div>
-        </div>
+        <BaseAlert tone="info" size="sm" border-style="dashed">
+          提示：修改配置后，需点击“保存并应用”持久化。
+        </BaseAlert>
+      </div>
     </div>
+
+    <template #footer>
+      <BaseButton variant="primary" size="md" :disabled="isInitializing" @click="handleSave">
+        保存并应用
+      </BaseButton>
+    </template>
+  </BaseModal>
 </template>
 
 <script setup lang="ts">
-import { reactive, onMounted, ref, onUnmounted, watch, nextTick } from 'vue';
+import { reactive, onMounted, ref, onUnmounted, watch, nextTick, computed } from 'vue';
+import {
+  BaseAlert,
+  BaseButton,
+  BaseCard,
+  BaseInput,
+  BaseModal,
+  BaseProgressRing,
+  BaseSwitch,
+  BaseTag,
+  Z_INDEX,
+  showToast,
+  type TagTone
+} from '../../../ui';
 import { settings, type IUserSettings } from '../../../config/settings';
 import { systemService } from '../../../services/SystemService';
-import { showToast } from '../../../utils/helpers';
 import { settingsStore } from '../store';
 
 const formState = reactive<IUserSettings>({
@@ -101,6 +155,27 @@ let pollTimer: any = null;
 const marqueeWrapperRef = ref<HTMLElement | null>(null);
 const marqueeTextRef = ref<HTMLElement | null>(null);
 const isOverflowing = ref(false);
+
+const pingTone = computed<TagTone>(() => {
+    if (pingStatus.value === 'success') return 'success';
+    if (pingStatus.value === 'error') return 'danger';
+    if (pingStatus.value === 'loading') return 'primary';
+    return 'neutral';
+});
+
+const pingLabel = computed<string>(() => {
+    if (pingStatus.value === 'success') return '连通正常';
+    if (pingStatus.value === 'error') return '连接失败';
+    if (pingStatus.value === 'loading') return '检测中';
+    return '待检测';
+});
+
+const pingTitle = computed<string>(() => {
+    if (pingStatus.value === 'success') return '连通正常';
+    if (pingStatus.value === 'error') return '失联或跨域拒绝';
+    if (pingStatus.value === 'loading') return '检测中...';
+    return '待检测';
+});
 
 onMounted(() => {
     const currentConfig = settings.get();
@@ -211,11 +286,19 @@ const startPolling = (taskId: string) => {
     }, 1500);
 };
 
-const handleClose = () => {
+const handleModalVisible = (visible: boolean): void => {
+    if (visible) {
+        settingsStore.open();
+        return;
+    }
     if (isInitializing.value) {
         showToast('后台任务仍在运行中，设置中心仅执行隐藏操作。', true);
     }
     settingsStore.close();
+};
+
+const handleClose = (): void => {
+    handleModalVisible(false);
 };
 
 const handleSave = () => {
@@ -231,8 +314,104 @@ const handleSave = () => {
 </script>
 
 <style scoped>
+.settings-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.settings-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--hh-text);
+}
+
+.settings-subtitle {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--hh-text-muted);
+}
+
+.settings-body {
+    flex: 1;
+    min-height: 0;
+    padding: 20px 24px;
+}
+
+.settings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.setting-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.setting-row__main {
+    flex: 1;
+    min-width: 0;
+}
+
+.setting-row__title {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--hh-text);
+}
+
+.setting-row__desc {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--hh-text-muted);
+}
+
+.crawler-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.crawler-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.crawler-progress__text {
+    max-width: 200px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.marquee-text {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--hh-color-primary);
+}
+
 .is-scrolling {
     animation: text-marquee var(--scroll-duration, 3s) linear 0.05s infinite;
+}
+
+.ping-tag {
+    flex-shrink: 0;
+}
+
+.refresh-icon {
+    display: block;
 }
 
 @keyframes text-marquee {

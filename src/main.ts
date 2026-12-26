@@ -1,4 +1,5 @@
 import './style.css';
+import './ui/theme.css';
 import { NetworkHook } from './core/NetworkHook';
 import { domMaster } from './core/DomMaster';
 import { authService } from './services/AuthService';

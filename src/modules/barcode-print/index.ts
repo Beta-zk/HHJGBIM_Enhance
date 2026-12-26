@@ -1,10 +1,10 @@
 import { schdulingService } from '../../services/SchdulingService';
 import { BarcodePrintHost } from '../../host/barcodePrint';
-import { showToast } from '../../utils/helpers';
-import type { IDraggablePanel } from '../../core/DomMaster';
+import { showToast } from '../../ui';
 import type { IEnhanceModule, ModuleContext } from '../../kernel/module.types';
 import { processingProgressStore } from './store';
-import ProcessingProgressModal from './view/ProcessingProgressModal.vue';
+import { barcodeResultStore } from './resultStore';
+import BarcodePrintViews from './view/BarcodePrintViews.vue';
 
 /**
  * @class BarcodePrintEnhance
@@ -21,7 +21,7 @@ class BarcodePrintEnhance implements IEnhanceModule {
     public readonly description = '在条码打印页通过排产单号快捷查询构件条码，并自动级联选中所属项目执行查询，展示可核对构件清单与加工进度。';
     public readonly defaultEnabled = true;
     public readonly settingsKey = 'enableBarcodePrintEnhance';
-    public readonly component = ProcessingProgressModal;
+    public readonly component = BarcodePrintViews;
 
     public readonly interceptors = [{
         id: 'INTERCEPTOR_BARCODE_PRINT',
@@ -32,7 +32,6 @@ class BarcodePrintEnhance implements IEnhanceModule {
     }];
 
     private ctx!: ModuleContext;
-    private resultPanel: IDraggablePanel | null = null;
     /** 被隐藏的宿主原表单项（destroy 时恢复） */
     private hiddenFormItems: HTMLElement[] = [];
 
@@ -45,9 +44,7 @@ class BarcodePrintEnhance implements IEnhanceModule {
      * @description 模块卸载：销毁遗留悬浮面板，恢复被隐藏的宿主原表单项显示，移除注入的控件组。
      */
     public destroy(): void {
-        this.resultPanel?.destroy();
-        this.resultPanel = null;
-
+        barcodeResultStore.reset();
         processingProgressStore.reset();
 
         this.hiddenFormItems.forEach(el => { el.style.display = ''; });
@@ -247,128 +244,13 @@ class BarcodePrintEnhance implements IEnhanceModule {
 
     /**
      * @method showResultPanel
-     * @description 弹出可拖拽的构件清单悬浮框：固定宽高，头部可拖拽，列表区超出高度滚动，
+     * @description 打开可拖拽的构件清单悬浮面板：由 Vue 视图（BaseFloatingPanel）渲染，固定宽高、头部可拖拽、列表区滚动，
      * 展示 filter-left 中输入框（textarea）的构件条码清单并统计数量。
      * @param {string[]} items 构件条码清单（来自宿主输入框内容）
      */
     private showResultPanel(items: string[]): void {
-        this.resultPanel?.destroy();
-
         const listItems = items.filter(code => code.trim() !== '');
-        const count = listItems.length;
-
-        const panel = this.ctx.dom.createDraggablePanel({
-            id: 'hhjg-barcode-result-panel',
-            title: '构件清单',
-            mountTarget: document.body,
-            width: 380,
-            top: 90,
-            left: 40,
-            style: {
-                height: '420px',
-                display: 'flex',
-                flexDirection: 'column',
-                background: '#fff',
-                border: '1px solid #dcdfe6',
-                borderRadius: '6px',
-                boxShadow: '0 6px 18px rgba(0,0,0,0.15)',
-                overflow: 'hidden',
-                cursor: 'default',
-                userSelect: 'text'
-            },
-            // 仅头部区域（不含关闭按钮）参与拖拽，列表区可滚动与选中文本
-            isDraggableTarget: (e) => {
-                const target = e.target as HTMLElement;
-                return !!target.closest(`.${BarcodePrintHost.PANEL_HEADER_CLASS}`)
-                    && !target.closest('.hhjg-barcode-panel-close');
-            },
-            onReady: (container) => {
-                const header = this.ctx.dom.createElement('div', {
-                    className: BarcodePrintHost.PANEL_HEADER_CLASS,
-                    styles: {
-                        flexShrink: '0',
-                        height: '40px',
-                        lineHeight: '40px',
-                        padding: '0 12px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        background: '#f5f7fa',
-                        borderBottom: '1px solid #e4e7ed',
-                        cursor: 'move',
-                        userSelect: 'none',
-                        fontSize: '14px',
-                        fontWeight: '600',
-                        color: '#303133'
-                    }
-                });
-
-                const title = this.ctx.dom.createElement('span', {
-                    text: `构件清单（共 ${count} 条）`
-                });
-
-                const closeBtn = this.ctx.dom.createElement('button', {
-                    text: '×',
-                    className: 'hhjg-barcode-panel-close',
-                    attributes: { type: 'button' },
-                    styles: {
-                        border: 'none',
-                        background: 'transparent',
-                        fontSize: '18px',
-                        lineHeight: '1',
-                        cursor: 'pointer',
-                        color: '#909399',
-                        padding: '0 4px'
-                    }
-                });
-                closeBtn.onclick = () => panel.destroy();
-
-                header.appendChild(title);
-                header.appendChild(closeBtn);
-
-                const body = this.ctx.dom.createElement('div', {
-                    className: BarcodePrintHost.PANEL_BODY_CLASS,
-                    styles: {
-                        flex: '1',
-                        overflowY: 'auto',
-                        padding: '6px 0',
-                        cursor: 'text'
-                    }
-                });
-
-                if (count === 0) {
-                    const empty = this.ctx.dom.createElement('div', {
-                        text: '暂无构件数据',
-                        styles: {
-                            padding: '16px 12px',
-                            color: '#909399',
-                            fontSize: '13px',
-                            textAlign: 'center'
-                        }
-                    });
-                    body.appendChild(empty);
-                } else {
-                    listItems.forEach((code) => {
-                        const row = this.ctx.dom.createElement('div', {
-                            text: code,
-                            styles: {
-                                padding: '8px 12px',
-                                fontSize: '13px',
-                                color: '#606266',
-                                borderBottom: '1px solid #f0f2f5',
-                                wordBreak: 'break-all'
-                            }
-                        });
-                        body.appendChild(row);
-                    });
-                }
-
-                container.appendChild(header);
-                container.appendChild(body);
-            }
-        });
-
-        this.resultPanel = panel;
+        barcodeResultStore.open(listItems);
     }
 }
 
